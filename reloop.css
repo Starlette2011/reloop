@@ -274,7 +274,7 @@ footer .wrap{display:flex;gap:2rem;justify-content:space-between;flex-wrap:wrap}
 .attach{display:grid;place-items:center;width:42px;border-radius:50%;border:1.5px solid var(--line);cursor:pointer;background:var(--pill);font-size:1.1rem}
 
 @media (max-width:600px){.loopy-btn{width:68px;height:74px}.loopy-btn .say{right:64px;bottom:44px}.chat{bottom:6rem;height:min(520px,calc(100vh - 7.5rem))}}
-#confetti{position:fixed;inset:0;pointer-events:none;z-index:80}
+#confetti{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:80}
 /* circular day/night reveal */
 ::view-transition-old(root),::view-transition-new(root){animation:none;mix-blend-mode:normal}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.001s!important;animation-iteration-count:1!important;transition-duration:.001s!important}html{scroll-behavior:auto}}
@@ -358,3 +358,22 @@ footer .wrap{display:flex;gap:2rem;justify-content:space-between;flex-wrap:wrap}
 :root[data-outfit=crown] .acc-crown,:root[data-outfit=scarf] .acc-scarf,:root[data-outfit=shades] .acc-shades,:root[data-outfit=bow] .acc-bow,:root[data-outfit=party] .acc-party{display:inline}
 .headwear{opacity:var(--day);transition:opacity .6s}
 :root[data-outfit=party] .sprout-wrap,:root[data-outfit=crown] .sprout-wrap{opacity:0}
+
+/* ---------- watercolor icons (painted in reloop-ui.js, sized by the surrounding text) ---------- */
+.wi{display:inline-block;width:1.35em;height:1.35em;vertical-align:-.32em;flex:none;overflow:visible}
+.ie .wi,.faller .e .wi,.mode .em .wi,.stars3 .wi,.outfit .oe .wi{display:block;width:1.3em;height:1.3em}
+.ie .wi{width:1.45em;height:1.45em}
+.faller .e .wi{width:1.15em;height:1.15em}
+.mode .em{display:block;margin-bottom:.35rem}
+.m .bintag .wi{background:rgba(255,253,246,.92);border-radius:50%;padding:.14em;margin:0 .15em 0 -.3em}
+.iconbtn .wi,.amb .wi,.seasons .wi{width:1.45em;height:1.45em}
+.attach .wi{width:1.5em;height:1.5em;vertical-align:0}
+:root[data-theme=night] .wi{filter:drop-shadow(0 0 1.5px rgba(240,236,220,.45))}
+
+/* ---------- demo video ---------- */
+.demo{background:var(--card);border:1px solid var(--line);border-radius:28px;box-shadow:var(--shadow);padding:clamp(.4rem,1.2vw,.8rem)}
+.demo video{display:block;width:100%;aspect-ratio:16/9;border-radius:20px;background:var(--paper2)}
+/* the Sort Sprint menu is taller than the play field on short screens, so let the field grow while the menu is open */
+.field:has(>.overlay:not([hidden])){height:auto;min-height:500px}
+.field>.overlay:not([hidden]){position:relative;min-height:500px}
+.field{user-select:none;-webkit-user-select:none}

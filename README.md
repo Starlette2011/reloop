@@ -4,6 +4,8 @@ Know where it goes, wherever you are. Reloop gives local recycling answers for s
 
 **Live demo:** https://starlette2011.github.io/Reloop/ (runs entirely in the browser, no API key needed)
 
+**Demo video:** `reloop-demo.mp4` (2:36, narrated, with captions on screen). It also plays in the "Watch the demo" section of the page, so keep it and `reloop-demo-poster.jpg` in the same folder as the `index.html` you serve.
+
 **Problem (Theme track):** curbside contamination. Add one cited statistic here before submitting.
 
 **How we'd measure success:** correct-disposal rate in a before-and-after user test, accuracy and harmful-error rate on the benchmark in `eval/`, and, in a pilot, a municipality's contamination rate over a quarter.
@@ -17,6 +19,7 @@ Both versions share one look and set of features. The source is `assets/reloop.c
 - **Landing page:** a hand-drawn watercolor floating island (SVG with watercolor filters). Move the mouse for parallax, tap litter to tidy it up and learn its bin, shake trees, and tap the grass to plant flowers. Ask a quick question right in the hero.
 - **Day and night mode:** follows the system setting on first visit and is remembered. Night brings out stars, a moon, and fireflies.
 - **Loopy:** a watercolor raindrop assistant in the corner. It answers "where does this go?" with the same rule lookup as the Sort tool (it is not a chatbot model), can check a photo, open tools, switch day and night, share facts, and read answers aloud.
+- **Icons:** no emoji. Every picture is a small watercolor SVG painted in `reloop-ui.js` (the `ART` list), so it looks the same on every device. Use one with `ic('battery')`.
 - **Type:** Fraunces (headings, with italic accents), Figtree (body), and Caveat (handwritten notes), from Google Fonts with system fallbacks.
 - **Seasons:** spring, summer, autumn, and winter change the island's colors and add falling petals, motes, leaves, or snow. Defaults to the real season.
 - **Nature sounds:** optional, synthesized in the browser: wind, birdsong by day, crickets at night.

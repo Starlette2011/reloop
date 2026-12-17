@@ -10,6 +10,113 @@ const store = {
   get: (k, d) => { try { const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch { return d; } },
   set: (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} }
 };
+/* ================= watercolor icons ================= */
+/* Every little picture in the app is painted here, so it looks the same on every device.
+   An icon is a list of brush strokes on a 64x64 sheet: [path, color] is a wash, [path, color, width] is a line. */
+const ell = (x, y, rx, ry = rx) => `M${x - rx} ${y}a${rx} ${ry} 0 1 0 ${2 * rx} 0a${rx} ${ry} 0 1 0 ${-2 * rx} 0Z`;
+const box = (x, y, w, h, r = 3) => `M${x + r} ${y}h${w - 2 * r}q${r} 0 ${r} ${r}v${h - 2 * r}q0 ${r} ${-r} ${r}h${2 * r - w}q${-r} 0 ${-r} ${-r}v${2 * r - h}q0 ${-r} ${r} ${-r}Z`;
+const spin = (n, fn) => Array.from({ length: n }, (_, i) => fn(i / n * Math.PI * 2, i)), at = n => +n.toFixed(1);
+const petals = (n, cx, cy, d, r, c) => spin(n, a => [ell(at(cx + Math.sin(a) * d), at(cy - Math.cos(a) * d), r), c]);
+const HEART = 'M32 54C14 41 7 31 9 21C11 11 25 8 32 20C39 8 53 11 55 21C57 31 50 41 32 54Z';
+const DROP = 'M32 5C38 17 54 27 54 41C54 53 44 60 32 60C20 60 10 53 10 41C10 27 26 17 32 5Z';
+const STAR = 'M32 6L39.5 23L58 25L44 37.5L48.5 56L32 46L15.5 56L20 37.5L6 25L24.5 23Z';
+const face = (...more) => [[DROP, '#8fbfa6'], [ell(21, 32, 3.5, 6), '#d8ebdf'], [ell(17, 47, 3.5, 2), '#f0a3a8'], [ell(47, 47, 3.5, 2), '#f0a3a8'], ...more];
+const eyes = [[ell(24, 40, 3, 3.8), '#26332f'], [ell(40, 40, 3, 3.8), '#26332f']];
+const speaker = [['M8 25h10L33 12v40L18 39H8Z', '#6f9a86'], ['M18 25L33 12v40L18 39Z', '#8fbfa6']];
+const ART = {
+  /* things to sort */
+  bottle: [[box(26, 4, 12, 8, 2), '#4f79a8'], ['M27 12h10v5c1 5 8 6 8 13v25q0 5-5 5H24q-5 0-5-5V30c0-7 7-8 8-13Z', '#a3cbe0'], [box(19, 33, 26, 13, 1), '#5d8fbd'], ['M24 24c-2 2-2 4-2 7M24 50v5', '#f3fafc', 2.4]],
+  jar: [[box(17, 6, 30, 9, 3), '#c9a15a'], ['M19 15h26c0 4 5 5 5 11v27q0 6-6 6H20q-6 0-6-6V26c0-6 5-7 5-11Z', '#b9d8d3'], [box(20, 31, 24, 16, 3), '#f6ecd6'], ['M25 37h14M27 41.500h10', '#7c9a6a', 1.8], ['M19 25v5', '#fff', 2.6]],
+  wine: [[box(27, 3, 10, 7, 2), '#b8843f'], ['M28 10h8v13c0 5 8 6 8 14v18q0 5-5 5H25q-5 0-5-5V37c0-8 8-9 8-14Z', '#5f8f5c'], [box(20, 39, 24, 13, 1), '#f3e6c6'], ['M26 45.500h12', '#a8573f', 2.4], ['M25 33c1-2 3-4 4-5', '#d6e8c4', 2.2]],
+  can: [['M14 13v39c0 4 8 7 18 7s18-3 18-7V13Z', '#c6ccce'], ['M14 22v23c4 5 32 5 36 0V22c-4 4-32 4-36 0Z', '#c5604c'], [ell(32, 13, 18, 6), '#e6e9e9'], [ell(32, 13, 12, 3.4), '#a9b0b2'], [ell(32, 35.500, 6.5, 6), '#f3d9a8'], ['M32 30c1-3 3-4 5-4', '#628a4f', 2]],
+  box: [['M6 22L32 32V60L6 49Z', '#c89a64'], ['M58 22L32 32V60L58 49Z', '#b58450'], ['M6 22L32 12L58 22L32 32Z', '#e0bd8b'], ['M6 22L14 11L38 3L32 12Z', '#d5aa74'], ['M58 22L50 12L32 12Z', '#cf9f69'], ['M42 45l8-3.400v7L42 52Z', '#8d623a']],
+  news: [['M10 12L46 6L50 52L14 58Z', '#efe9db'], ['M46 14l10 2l-3 34q-1 4-5 3Z', '#d8d2c4'], ['M16 19L41 15', '#4b5257', 4], ['M17 28l11-1.700M18 34l11-1.700M18.500 40l11-1.700M20 49l24-3.700', '#8d918f', 1.8], ['M32 25.500l11-1.700l1.300 13l-11 1.700Z', '#8fb0c9']],
+  banana: [['M45 8c5 22-6 42-36 45c-4 0-5-5-1-6C26 43 36 30 38 10Z', '#eccb5f'], ['M41 12c2 18-8 32-28 38', '#c79a36', 1.8], ['M38 10l1-7l6-1l1 7Z', '#8b6546'], ['M41 24c8 3 13 11 13 22c0 4-4 5-5 1c-2-8-6-12-12-14Z', '#f2da85'], ['M5 49l4 4', '#6b5332', 3]],
+  apple: [['M32 20c-9-7-23-2-23 12c0 15 11 28 18 27c3 0 3-1 5-1s2 1 5 1c7 1 18-12 18-27c0-14-14-19-23-12Z', '#cb5f50'], ['M32 20c0-6 1-11 5-15', '#7a5638', 3], ['M36 13c4-8 12-9 18-7c-3 7-11 10-18 7Z', '#82a957'], [ell(18, 31, 3.2, 6), '#f0b5a0']],
+  egg: [['M32 12c10 0 18 15 18 27H14c0-12 8-27 18-27Z', '#f3e7d2'], ['M10 38l7 6l6-6l6 6l6-6l6 6l7-6c1 13-8 21-19 21S9 51 10 38Z', '#eed9bb'], [ell(25, 25, 3, 5), '#fffaf0'], ['M40 22l3 5M36 50l5-3', '#c9a77c', 1.8]],
+  carrot: [['M40 18c8 4 8 12 2 17C32 44 20 54 8 58C10 46 19 33 27 23c4-6 8-8 13-5Z', '#df8a45'], ['M33 26l6 5M25 36l6 5M18 45l4 4', '#b8622c', 2], ['M40 20c-3-7 0-14 5-16c3 5 1 12-5 16Z', '#82a957'], ['M41 21c5-9 12-12 18-10c-1 7-9 12-18 10Z', '#6a9450'], ['M42 23c6-2 13 0 16 5c-5 4-12 2-16-5Z', '#a2c26d']],
+  bread: [['M12 30c-8-6-5-19 8-20h24c13 1 16 14 8 20v22q0 5-5 5H17q-5 0-5-5Z', '#c48a4d'], ['M18 29c-7-4-4-13 4-14h20c8 1 11 10 4 14v20q0 3-3 3H21q-3 0-3-3Z', '#f0d7a6'], ['M26 26l3 2M37 35l3-1M27 42l3 1M38 22l2 1', '#cfa869', 2.4]],
+  leaves: [['M8 48C4 26 20 12 42 12C44 34 30 50 8 48Z', '#cf8438'], ['M4 54C14 40 24 30 35 20M18 39l-2-10M18 39l12 0', '#8a4f24', 1.9], ['M30 56c2-15 14-23 29-18c-2 14-15 23-29 18Z', '#b5553a'], ['M27 59c9-8 17-14 27-18', '#7d3626', 1.7]],
+  cup: [['M15 19h34l-4 36q-1 4-5 4H24q-4 0-5-4Z', '#f1e6d2'], ['M16.500 29h31l-2 17h-27Z', '#b98552'], [box(12, 12, 40, 8, 3), '#6d5242'], [box(17, 6, 30, 7, 3), '#8a6a55'], ['M27 37c0-4 5-5 5-1c0-4 5-3 5 1c0 3-5 6-5 6s-5-3-5-6Z', '#f4e3c4']],
+  grounds: [['M8 40c4-12 12-17 24-17s20 5 24 17l-8 17q-1 2-4 2H20q-3 0-4-2Z', '#e9dac0'], ['M11 38c6-13 14-15 21-15s16 3 21 15c-8 6-34 6-42 0Z', '#6b4a38'], ['M21 33l1 1M31 30l1 1M41 34l1 1M27 37l1 1M36 38l1 1', '#b48c6c', 3], ['M17 46l4 11M32 48v10M47 46l-4 11', '#c4ab83', 1.7], ['M26 17c-4-5 4-7 0-12M38 17c-4-5 4-7 0-12', '#a9adab', 2]],
+  pizza: [['M5 17C22 5 42 5 59 17L56 24C40 14 24 14 8 24Z', '#c98746'], ['M9 23C24 14 40 14 55 23L32 60Z', '#edc868'], [ell(25, 26, 5), '#c05643'], [ell(40, 28, 4.6), '#c05643'], [ell(32, 41, 4.6), '#c05643'], ['M33 21l3 1M30 33l-3 2M38 36l-1 2', '#6a9450', 2.4]],
+  takeout: [['M8 34h48l-5 21q-1 3-4 3H17q-3 0-4-3Z', '#ece7dc'], ['M8 34L14 13q1-3 4-3h28q3 0 4 3l6 21Z', '#dcd6c9'], [box(6, 31, 52, 6, 3), '#f7f3ea'], ['M18 16l-3 11M18 43l2 9M32 43v9M46 43l-2 9', '#b9b3a5', 1.8], [box(27, 33, 10, 7, 2), '#b9b3a5']],
+  candy: [['M18 27L4 17c5 8 5 22 0 30l14-10ZM46 27l14-10c-5 8-5 22 0 30L46 37Z', '#e59bab'], [ell(32, 32, 16, 14), '#d97388'], ['M25 20c5 7 5 17 0 24M36 18c5 8 5 20 0 28', '#f8dde2', 3.4]],
+  battery: [[box(26, 4, 12, 7, 2), '#a7aba6'], [box(17, 10, 30, 49, 5), '#566068'], ['M17 15q0-5 5-5h20q5 0 5 5v11H17Z', '#d6a24a'], ['M35 29L25 44h7l-3 11l11-15h-7Z', '#f2dc8c']],
+  phone: [[box(16, 3, 32, 58, 6), '#5a656e'], [box(20, 10, 24, 41, 2), '#a9cbdc'], ['M20 41l8-9l6 6l5-5l5 6v12H20Z', '#82a776'], [ell(37, 20, 4), '#f3d98a'], [ell(32, 56, 2.2), '#cdd3d4']],
+  bag: [['M14 24c0-15 2-20 6-20s5 5 5 13h14c0-8 1-13 5-13s6 5 6 20l4 31q0 5-5 5H15q-5 0-5-5Z', '#e8b9bf'], ['M25 17c0 6 14 6 14 0', '#b9727f', 2], ['M18 30c2 8 0 16-1 24M46 30c-2 8 0 16 1 24', '#c98a95', 1.7], [ell(32, 41, 8, 7), '#f8e6e3'], ['M28 41q4 5 8 0', '#b9727f', 2]],
+  plug: [['M23 5v13M41 5v13', '#9aa09d', 5], ['M15 17h34v10c0 10-7 16-17 16S15 37 15 27Z', '#5f6f78'], ['M15 17h34v6H15Z', '#7f929b'], ['M32 43c0 10-16 4-16 12c0 6 12 5 20 4c8-1 14 0 20 2', '#46525a', 4]],
+  mail: [[box(5, 13, 54, 39, 4), '#f1e5cc'], ['M7 50L26 32M57 50L38 32', '#c9b28a', 1.9], ['M6 15L32 38L58 15q-1-2-4-2H10q-3 0-4 2Z', '#e3cfa5'], [ell(32, 34, 6), '#c05643'], ['M29 34l2.200 2l3.800-4', '#f6dfc9', 1.8]],
+  cereal: [['M46 9l9 5v41l-9 5Z', '#b9772f'], [box(11, 8, 36, 52, 2), '#e2a94e'], [ell(29, 22, 12, 7), '#f7ecd2'], ['M16 39h26c0 10-5 14-13 14s-13-4-13-14Z', '#6f98bd'], [ell(22, 38, 3.4), '#c98746'], [ell(29, 36, 3.4), '#d99a55'], [ell(36, 38, 3.4), '#c98746'], ['M22 22h14', '#c05643', 3]],
+  paper: [['M13 5h27l12 12v42H13Z', '#f4efe2'], ['M40 5v12h12Z', '#cfc8b6'], ['M20 25h24M20 33h24M20 41h24M20 49h15', '#7e9fba', 2.2], ['M20 16h12', '#c05643', 2.4]],
+  orange: [[ell(29, 35, 22), '#e39443'], ['M29 18c10 0 17 8 17 17s-7 17-17 17S12 44 12 35s7-17 17-17Z', '#f5c877'], ['M29 19v32M13 35h32M18 24l22 22M40 24L18 46', '#e39443', 2], ['M49 16c10 8 12 26 2 40c-2 3-6 1-4-3c5-12 4-24-3-33Z', '#d37c30'], ['M34 14c3-8 10-11 17-9c-2 7-9 11-17 9Z', '#82a957']],
+  grass: [['M30 60C28 42 20 28 6 22c2 16 8 30 18 38Z', '#82a957'], ['M28 60C24 40 26 20 34 4c7 17 7 38 2 56Z', '#628a4f'], ['M35 60C36 42 44 28 59 20c0 17-7 32-18 40Z', '#a2c26d'], ['M6 60c16-5 36-5 52 0Z', '#9a7652'], ['M33 18v34', '#3f6238', 1.7]],
+  straw: [['M34 22L40 3l11-1', '#d0644f', 4.4], ['M14 22h36l-5 35q-.5 4-4.500 4h-17q-4 0-4.500-4Z', '#cfe2e6'], ['M16 31h32l-3.600 26q-.400 4-4.400 4H24q-4 0-4.400-4Z', '#c9784f'], [box(10, 17, 44, 7, 3), '#f2f3ee'], [ell(27, 39, 4), '#e2a47c'], [ell(37, 45, 3.4), '#e2a47c'], ['M20 35l2 17', '#f5d9c2', 2]],
+  toothbrush: [['M8 58c-4-3-3-6 0-9L40 17l8 8L17 57c-3 3-6 4-9 1Z', '#6fa3b5'], ['M40 17l8-8q3-3 6 0l2 2q3 3 0 6l-8 8Z', '#8fc0cc'], ['M36 13L45 4M33 17l-1-1M39 10l-8-7M43 6l-7-5', '#f2efe6', 4], ['M33 6l7 7M37 2.500l7 7', '#d8a7b0', 3], ['M14 50L28 36', '#d8edf0', 2.2]],
+  chips: [['M12 8l4 3l4-3l4 3l4-3l4 3l4-3l4 3l4-3l4 3l4-3l-2 24l2 24l-4-3l-4 3l-4-3l-4 3l-4-3l-4 3l-4-3l-4 3l-4-3l-4 3l2-24Z', '#cf6a4d'], ['M14 21h36v22H14Z', '#f0cf78'], [ell(27, 32, 8, 6.5), '#e2ab4b'], [ell(38, 33, 7, 5.5), '#eebf62'], ['M24 32q3 2 6 0', '#a8762b', 1.7]],
+  bulb: [['M32 4c12 0 20 9 20 20c0 9-8 13-9 22H21c-1-9-9-13-9-22C12 13 20 4 32 4Z', '#f3d878'], ['M26 45l-3-16l5 4l4-4l4 4l5-4l-3 16', '#b8843f', 2], [box(21, 46, 22, 6, 2), '#a7aba6'], [box(23, 52, 18, 5, 2), '#8b918e'], ['M28 59h8', '#5a6165', 3.4], ['M20 18c1-3 4-6 7-7', '#fffbe6', 2.8]],
+  paint: [['M32 6C15 6 4 18 4 32s11 26 26 26c6 0 6-5 4-9c-2-5 1-8 6-8h9c7 0 11-5 11-12C60 16 48 6 32 6Z', '#dcb98a'], [ell(18, 27, 5), '#c05643'], [ell(29, 17, 5), '#e6b850'], [ell(43, 18, 5), '#6f98bd'], [ell(50, 30, 4.6), '#82a957'], [ell(18, 41, 4.6), '#a893cf']],
+  pill: [['M8 41L27 22L42 37L23 56C19 60 12 60 8 56S4 45 8 41Z', '#f3ead8'], ['M27 22L41 8c4-4 11-4 15 0s4 11 0 15L42 37Z', '#cb5f50'], ['M36 22l9-9', '#f2b9a8', 2.8], ['M13 45l8-8', '#fff', 2.4]],
+  /* the four bins */
+  recycle: spin(3, a => { const r = (x, y) => { const c = Math.cos(a), s = Math.sin(a); x -= 32; y -= 35; return `${at(32 + x * c - y * s)} ${at(35 + x * s + y * c)}`; };
+    return [`M${r(18, 24)}L${r(26, 10)}Q${r(29, 5)} ${r(34, 7)}L${r(37, 9)}L${r(43, 19)}L${r(48, 16)}L${r(44, 31)}L${r(30, 27)}L${r(35, 24)}L${r(31, 17)}L${r(25, 28)}Z`, ['#6f9a5c', '#8fb56c', '#5d8a6a'][Math.round(a / 2.1)]]; }),
+  sprout: [['M32 59C31 46 31 38 33 27', '#5c8a48', 4], ['M33 30C32 13 44 6 60 9C59 26 48 34 33 30Z', '#8fbb62'], ['M32 37C30 22 18 17 4 21C7 35 19 42 32 37Z', '#6a9c50'], ['M36 28c6-7 12-11 18-14M29 35c-6-5-12-8-18-10', '#46713b', 1.7], ['M14 60c6-7 30-7 36 0Z', '#94704f']],
+  trash: [['M13 21h38l-4 35q-.500 4-5 4H22q-4.500 0-5-4Z', '#99a19c'], ['M24 29l1.500 23M32 29v23M40 29l-1.500 23', '#66706c', 2.6], [box(8, 13, 48, 9, 4), '#7d8782'], ['M24 12c0-8 16-8 16 0', '#66706c', 3.6]],
+  pin: [['M32 60C18 43 11 34 11 24C11 12 20 4 32 4s21 8 21 20c0 10-7 19-21 36Z', '#d0734f'], [ell(32, 24, 8.5), '#f8ecd8'], ['M18 20c1-4 4-7 8-9', '#f2bfa4', 2.8]],
+  /* little signs */
+  heart: [[HEART, '#d0606a'], ['M17 24c0-4 3-6 6-6', '#f5c3c3', 3.2]],
+  heartless: [[HEART, '#e4e0d8'], [HEART, '#a7a39b', 2]],
+  sound: [...speaker, ['M40 24c4 4 4 12 0 16', '#5a7fa8', 3.6], ['M47 17c8 8 8 22 0 30', '#86a8d0', 3.6]],
+  soundlow: [...speaker, ['M40 24c4 4 4 12 0 16', '#86a8d0', 3.6]],
+  mute: [...speaker, ['M42 25l14 14M56 25L42 39', '#c05643', 4.2]],
+  flame: [['M34 3c3 12 19 19 19 37c0 13-9 21-21 21S11 53 11 41c0-9 5-14 8-20c3 3 4 6 5 9c7-8 10-16 10-27Z', '#d9703f'], ['M33 28c2 8 10 11 10 20c0 7-5 11-11 11s-11-4-11-10c0-5 3-8 5-11c2 2 3 3 3 5c3-4 4-9 4-15Z', '#f2c65f']],
+  tree: [['M28 60c2-8 2-16 1-24h7c-1 8-1 16 2 24Z', '#84634a'], [ell(19, 30, 13, 11), '#628a4f'], [ell(45, 30, 13, 11), '#7ba257'], [ell(32, 17, 16, 13), '#93b866'], [ell(32, 32, 14, 10), '#719a52'], ['M26 14c2-3 5-4 8-4M14 27c1-2 3-4 5-4', '#cfe0a0', 2.4]],
+  star: [[STAR, '#e8bb55'], ['M32 14v30M32 33L47 27M32 33L17 27', '#f6dc95', 1.8]],
+  globe: [[ell(32, 32, 27), '#85b2cd'], ['M14 16c7-5 17-6 20 0c2 6-8 5-9 11c-1 5-7 2-9 8c-1 4-6 2-10 1C4 28 8 20 14 16Z', '#82a957'], ['M36 30c7-5 17-3 21 2c1 11-6 20-15 24c-5-2-3-9-7-13c-3-4-3-10 1-13Z', '#6a9450'], ['M44 10c4 2 7 5 9 9c-4 2-9-1-9-9Z', '#a2c26d']],
+  turtle: [[ell(53, 34, 8, 6.5), '#a2c26d'], [ell(17, 49, 5.5, 6.5), '#93b55f'], [ell(39, 49, 5.5, 6.5), '#93b55f'], ['M8 44L2 48l6 1Z', '#93b55f'], ['M6 45C6 27 15 16 28 16s22 11 22 29Z', '#7a9a52'], ['M20 24h16l5 10l-5 9H20l-5-9Z', '#b9a35c'], ['M20 24l-5-4M36 24l5-4M41 34h8M15 34H8', '#55703a', 1.8], [ell(55, 32, 1.4), '#26332f']],
+  bolt: [['M37 3L11 36h17L24 61L53 25H35Z', '#e9ba4c'], ['M34 13L20 32', '#f9e6a8', 2.6]],
+  daisy: [...petals(9, 32, 32, 18, 8.5, '#f6f0e4'), [ell(32, 32, 9.5), '#e0aa45'], ['M28 31l1 1M34 29l1 1M33 36l1 1', '#a9742a', 2.4]],
+  blossom: [...petals(5, 32, 33, 15, 12, '#f0b7c5'), ...spin(5, a => [`M32 33L${at(32 + Math.sin(a) * 13)} ${at(33 - Math.cos(a) * 13)}`, '#d0788f', 1.8]), [ell(32, 33, 5), '#e8bb55']],
+  sun: [...spin(10, a => [`M${at(32 + Math.sin(a) * 20)} ${at(32 - Math.cos(a) * 20)}L${at(32 + Math.sin(a) * 28)} ${at(32 - Math.cos(a) * 28)}`, '#e5a544', 4.4]), [ell(32, 32, 15), '#f1c75c'], ['M23 29c1-4 4-6 7-7', '#fbeab4', 2.8]],
+  snow: [...spin(6, a => { const p = (d, o) => `${at(32 + Math.sin(a + o) * d)} ${at(32 - Math.cos(a + o) * d)}`; return [`M32 32L${p(27, 0)}M${p(16, 0)}L${p(23, .4)}M${p(16, 0)}L${p(23, -.4)}`, '#7fb0cf', 3.6]; }), [ell(32, 32, 5), '#b4d5e4']],
+  moon: [['M42 6C24 5 10 17 10 33s13 27 29 26c7 0 13-4 16-9c-18 3-29-6-29-20c0-11 6-19 16-24Z', '#ecd07a'], [ell(19, 36, 2.6), '#cfa94c'], [ell(26, 48, 2), '#cfa94c'], ['M48 15l1.500 4l4 1.500l-4 1.500l-1.500 4l-1.500-4l-4-1.500l4-1.500Z', '#9fb4d6']],
+  sparkle: [['M27 10C29 26 33 31 49 34C33 37 29 42 27 58C25 42 21 37 5 34C21 31 25 26 27 10Z', '#e8bb55'], ['M49 4c1 7 3 9 10 10c-7 1-9 3-10 10c-1-7-3-9-10-10c7-1 9-3 10-10Z', '#eaa9b4'], ['M51 43c.800 5 2 6 7 7c-5 1-6.200 2-7 7c-.800-5-2-6-7-7c5-1 6.200-2 7-7Z', '#8fb0d4']],
+  scarf: [['M9 14c12 9 34 9 46 0l3 12c-14 11-38 11-52 0Z', '#cb6b50'], ['M36 30l12-3l4 29l-13 3Z', '#b8573f'], ['M16 19l-2 10M28 21v11M42 19l3 11M40 41l11-2.500M41 50l11-2.500', '#f3d3ad', 3], ['M40 59l-.500 4M45 58l.500 4M50 57l1 4', '#b8573f', 2.4]],
+  shades: [['M4 24h24c2 14-3 22-12 22S2 38 4 24ZM36 24h24c2 14-3 22-12 22S34 38 36 24Z', '#4c5a66'], ['M3 24h58', '#34404a', 4.4], ['M10 31l6-3M42 31l6-3', '#b9d0dd', 3]],
+  bow: [['M30 30C20 10 4 12 5 32s15 22 25 6ZM34 30c10-20 26-18 25 2s-15 22-25 6Z', '#eaa0b1'], ['M28 38l-9 19l10-5l5 6l1-19ZM36 38l9 18l-9-4', '#dd8a9e'], ['M12 27c4 1 9 4 13 6M52 27c-4 1-9 4-13 6', '#b8627a', 1.8], [ell(32, 34, 6, 7), '#d27d93']],
+  party: [['M10 58L28 14l20 32Z', '#85aed6'], ['M21 32l17-2M15 46l27-9', '#f1cf72', 5], [ell(28, 12, 6.5), '#eea3b0'], ['M47 16l5-6M52 27l8-1M44 8l0-5', '#d0734f', 3], [ell(56, 14, 2.4), '#82a957'], [ell(57, 38, 2.4), '#a893cf'], [ell(40, 14, 2), '#e8bb55']],
+  lock: [['M20 29V20c0-16 24-16 24 0v9', '#8d9692', 5.4], [box(12, 28, 40, 31, 6), '#cfa557'], [ell(32, 41, 4.4), '#6b5332'], ['M32 43v8', '#6b5332', 3.8], ['M18 34v10', '#f0d79c', 2.6]],
+  wave: [['M15 37L9 24c-2-5 4-7 6-3l6 10L16 13c-1-5 5-7 7-2l6 17L28 9c0-5 6-5 7 0l2 19l4-14c1-5 7-4 6 1l-3 20l4-4c4-4 9 0 6 4L43 53c-9 11-25 7-28-16Z', '#eac08c'], ['M26 42c4-4 9-5 14-4', '#b9834f', 1.9], ['M4 34c0 5 1 9 4 13M56 10c2 3 3 7 3 11', '#86a8d0', 2.8]],
+  camera: [['M21 15l4-7h14l4 7Z', '#7c8b88'], [box(5, 15, 54, 39, 7), '#8fa5a0'], [box(5, 24, 54, 8, 1), '#c98a5a'], [ell(32, 35, 14), '#eef0ea'], [ell(32, 35, 9.5), '#5d7f9c'], [ell(29, 32, 2.8), '#e1eef4'], [ell(51, 20, 2.4), '#f1cf72']],
+  calendar: [[box(8, 11, 48, 48, 5), '#f5efe1'], ['M8 25v-9q0-5 5-5h38q5 0 5 5v9Z', '#cb6b50'], ['M20 5v12M44 5v12', '#6d7672', 4.4], [ell(19, 35, 3.2), '#b5cc8a'], [ell(32, 35, 3.2), '#b5cc8a'], [ell(45, 35, 3.2), '#b5cc8a'], [ell(19, 48, 3.2), '#b5cc8a'], ['M28 48l4 4l8-9', '#628a4f', 3.4]],
+  gamepad: [['M19 19h26c12 0 18 16 15 30c-1 7-9 7-13 1l-3-5H20l-3 5c-4 6-12 6-13-1C1 35 7 19 19 19Z', '#93a8cc'], ['M20 27v12M14 33h12', '#f6f1e6', 4.6], [ell(43, 29, 3.2), '#d0606a'], [ell(50, 36, 3.2), '#e8bb55'], ['M32 19c0-7 7-5 7-12', '#66788f', 2.8]],
+  think: face(...eyes, ['M26 51c4-2 8-2 11 0', '#26332f', 2.4], ['M19 32c3-2 6-2 9-1M36 29c3-2 6-2 9 0', '#3d5f52', 2.2], [ell(54, 12, 3), '#b4d5e4'], [ell(59, 5, 2), '#b4d5e4']),
+  inspect: face(...eyes, [ell(40, 40, 9), '#c79a45', 2.8], ['M48 45c2 5 2 8 1 13', '#c79a45', 2], ['M27 51q5 3 9 0', '#26332f', 2.4], ['M19 32c3-2 6-2 9-1', '#3d5f52', 2.2]),
+  smile: face(['M20 40q4-5 8 0M36 40q4-5 8 0', '#26332f', 2.8], ['M25 47q7 8 14 0', '#26332f', 2.6]),
+  hat: [[ell(32, 44, 29, 10), '#e6c98d'], ['M15 42C14 22 20 13 32 13s18 9 17 29c-8 5-26 5-34 0Z', '#efd9a6'], ['M15 33c8 5 26 5 34 0v9c-8 5-26 5-34 0Z', '#d27d93'], [ell(46, 37, 5), '#f6ecd6'], [ell(46, 37, 2), '#dba345']],
+  bird: [['M14 40L2 50l15-1Z', '#6f98bd'], ['M10 41C12 24 24 16 36 18c3-9 18-9 19 2c1 20-8 33-24 33C21 53 13 49 10 41Z', '#8db4d2'], ['M32 52c12-1 20-9 22-22c-8-2-18 6-22 22Z', '#f0c9a0'], ['M17 38c5-10 15-12 22-8c-1 9-11 15-22 8Z', '#5d87ae'], ['M55 18l8 3l-8 3Z', '#dba345'], [ell(47, 19, 1.8), '#26332f'], ['M28 53v7M36 52v8', '#8b6546', 2.2]],
+  book: [['M32 16C24 9 14 8 4 11v39c10-3 20-2 28 5Z', '#f3ead6'], ['M32 16c8-7 18-8 28-5v39c-10-3-20-2-28 5Z', '#e7dabf'], ['M3 13v42c11-3 20-2 29 4c9-6 18-7 29-4V13', '#6a9450', 3.4], ['M11 21c5-1 10 0 14 2M11 30c5-1 10 0 14 2M11 39c5-1 10 0 14 2M53 39c-5-1-10 0-14 2', '#a59a82', 1.9], ['M46 19c-7 3-7 10-1 12c5-3 6-9 1-12Z', '#82a957']],
+  drop: [[DROP, '#85b2d3'], [ell(22, 40, 4, 8), '#dcebf4'], ['M46 43c-1 5-4 8-8 10', '#5d87ae', 2.2]],
+  search: [['M38 39L56 57', '#8b6546', 7.4], [ell(26, 26, 19), '#c5dde4'], [ell(26, 26, 19), '#c79a45', 4.4], ['M15 24c1-5 4-8 9-9', '#fff', 3]],
+  baguette: [['M6 58C0 52 4 44 12 35L38 9c8-7 16-8 20-4s2 12-5 20L27 51C19 59 11 63 6 58Z', '#cf9550'], ['M14 40c4 0 7 3 8 8M24 30c4 0 8 4 9 9M34 20c4 0 8 4 9 9M43 11c4 1 8 4 9 8', '#f5dfb0', 3.6]],
+  check: [['M9 34L25 50L55 15', '#719a52', 8]],
+  close: [['M15 15L49 49M49 15L15 49', '#b06a58', 7.4]]
+};
+const shade = c => '#' + [1, 3, 5].map((k, i) => Math.round(parseInt(c.length < 7 ? c[(k + 1) / 2] + c[(k + 1) / 2] : c.slice(k, k + 2), 16) * .58 + [43, 42, 58][i] * .42).toString(16).padStart(2, '0')).join('');
+/* wobbly edges, blooms where the water pooled, a little paper grain, and a soft bleed around the paint */
+const wash = (i, a, b) => `<filter id="wiw${i}" x="-14%" y="-14%" width="128%" height="128%" color-interpolation-filters="sRGB">
+ <feTurbulence type="fractalNoise" baseFrequency=".05" numOctaves="3" seed="${a}" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="3.6" xChannelSelector="R" yChannelSelector="G" result="d"/>
+ <feTurbulence type="fractalNoise" baseFrequency=".05" numOctaves="4" seed="${b}" result="m"/>
+ <feColorMatrix in="m" values="0 0 0 0 1 0 0 0 0 .99 0 0 0 0 .95 2.6 0 0 0 -1.14" result="l"/><feComposite in="l" in2="d" operator="in" result="light"/>
+ <feColorMatrix in="d" values=".7 0 0 0 0 0 .69 0 0 0 0 0 .74 0 0 0 0 0 1 0" result="deep"/><feColorMatrix in="m" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 2.6 0 0 -1.12" result="k"/><feComposite in="deep" in2="k" operator="in" result="dark"/>
+ <feTurbulence type="fractalNoise" baseFrequency=".7" numOctaves="2" seed="4" result="g"/><feColorMatrix in="g" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -.9 1.42" result="ga"/><feComposite in="d" in2="ga" operator="in" result="p"/>
+ <feGaussianBlur in="d" stdDeviation="1.5" result="b"/><feComponentTransfer in="b" result="bleed"><feFuncA type="linear" slope=".4"/></feComponentTransfer>
+ <feMerge><feMergeNode in="bleed"/><feMergeNode in="p"/><feMergeNode in="light"/><feMergeNode in="dark"/></feMerge></filter>`;
+document.body.insertAdjacentHTML('afterbegin', `<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">${wash(0, 8, 21) + wash(1, 3, 5) + wash(2, 15, 33)}${
+  Object.entries(ART).map(([k, strokes], n) => `<symbol id="wi-${k}" viewBox="0 0 64 64" overflow="visible"><g filter="url(#wiw${n % 3})" stroke-linecap="round" stroke-linejoin="round">${strokes.map(([d, c, w]) =>
+    w ? `<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}"/>` : `<path d="${d}" fill="${c}" fill-opacity=".93" stroke="${shade(c)}" stroke-opacity=".5" stroke-width="1.3"/>`).join('')}</g></symbol>`).join('')}</svg>`);
+const ic = (k, label = '') => `<svg class="wi" viewBox="0 0 64 64" ${label ? `role="img" aria-label="${label}"` : 'aria-hidden="true"'}><use href="#wi-${k}"/></svg>`;
+
 const COL = { recycle: '--recycle', compost: '--compost', trash: '--trash', dropoff: '--dropoff' };
 const LBL = { recycle: 'Recycling cart', compost: 'Compost cart', trash: 'Trash', dropoff: 'Special drop-off' };
 const KID = { recycle: 'the Recycling bin', compost: 'the Compost bin', trash: 'the Trash', dropoff: 'a special drop-off' };
@@ -135,40 +242,40 @@ if (fGo) fGo.onclick = () => { const cat = $('#f-cat').value, lbs = +$('#f-lbs')
 
 /* ================= game item data (general guidance, kid wording) ================= */
 const ITEMS = [
-  ['🧴', 'Plastic bottle', 'recycle', 'Empty it first, then into recycling.'],
-  ['🫙', 'Glass jar', 'recycle', 'Give it a quick rinse, then recycle it.'],
-  ['🍾', 'Glass bottle', 'recycle', 'Empty glass bottles can be recycled.'],
-  ['🥫', 'Metal can', 'recycle', 'Empty cans can be recycled again and again.'],
-  ['📦', 'Cardboard box', 'recycle', 'Flatten it and keep it dry.'],
-  ['📰', 'Newspaper', 'recycle', 'Clean, dry paper goes in recycling.'],
-  ['🍌', 'Banana peel', 'compost', 'Food scraps feed the compost, if your town collects it.'],
-  ['🍎', 'Apple core', 'compost', 'Fruit leftovers turn into soil in compost.'],
-  ['🥚', 'Eggshells', 'compost', 'Eggshells are great for compost.'],
-  ['🥕', 'Carrot peels', 'compost', 'Veggie scraps go in compost.'],
-  ['🍞', 'Bread crust', 'compost', 'Old bread can be composted.'],
-  ['🍂', 'Dry leaves', 'compost', 'Leaves and yard bits make good compost.'],
-  ['☕', 'Coffee cup', 'trash', 'Most paper cups have a plastic lining, so they go in trash.'],
-  ['🍕', 'Greasy pizza box', 'trash', 'Grease ruins recycling. Clean parts of the box may be recyclable.'],
-  ['🥡', 'Foam takeout box', 'trash', 'Foam is rarely accepted in recycling.'],
-  ['🍬', 'Candy wrapper', 'trash', 'Wrappers are usually not recyclable.'],
-  ['🔋', 'Battery', 'dropoff', 'Never put batteries in home bins. They can start fires! Take them to a drop-off.'],
-  ['📱', 'Old phone', 'dropoff', 'Electronics go to an e-waste drop-off.'],
-  ['🛍️', 'Plastic bag', 'dropoff', 'Bags tangle recycling machines. Many stores take them back.'],
-  ['🔌', 'Old charger', 'dropoff', 'Cables and chargers go to e-waste drop-off.'],
-  ['✉️', 'Junk mail', 'recycle', 'Paper mail and envelopes can be recycled.'],
-  ['🥣', 'Cereal box', 'recycle', 'Take out the plastic bag inside, then flatten the box.'],
-  ['📃', 'Office paper', 'recycle', 'Clean, dry paper goes in recycling.'],
-  ['🍊', 'Orange peel', 'compost', 'Fruit peels are perfect compost food.'],
-  ['☕', 'Coffee grounds', 'compost', 'Used grounds are great for compost.'],
-  ['🌿', 'Grass clippings', 'compost', 'Yard trimmings go in compost if your area collects them.'],
-  ['🥤', 'Plastic straw', 'trash', 'Straws are too small for recycling machines.'],
-  ['🪥', 'Old toothbrush', 'trash', 'Toothbrushes mix plastics, so they go in trash.'],
-  ['🍟', 'Chip bag', 'trash', 'Shiny snack bags are not recyclable.'],
-  ['💡', 'Light bulb', 'dropoff', 'Some bulbs have chemicals inside. Take them to a drop-off.'],
-  ['🎨', 'Leftover paint', 'dropoff', 'Paint is hazardous waste. Use a drop-off.'],
-  ['💊', 'Old medicine', 'dropoff', 'Take medicines to a pharmacy take-back or drop-off.']
+  ['bottle', 'Plastic bottle', 'recycle', 'Empty it first, then into recycling.'],
+  ['jar', 'Glass jar', 'recycle', 'Give it a quick rinse, then recycle it.'],
+  ['wine', 'Glass bottle', 'recycle', 'Empty glass bottles can be recycled.'],
+  ['can', 'Metal can', 'recycle', 'Empty cans can be recycled again and again.'],
+  ['box', 'Cardboard box', 'recycle', 'Flatten it and keep it dry.'],
+  ['news', 'Newspaper', 'recycle', 'Clean, dry paper goes in recycling.'],
+  ['banana', 'Banana peel', 'compost', 'Food scraps feed the compost, if your town collects it.'],
+  ['apple', 'Apple core', 'compost', 'Fruit leftovers turn into soil in compost.'],
+  ['egg', 'Eggshells', 'compost', 'Eggshells are great for compost.'],
+  ['carrot', 'Carrot peels', 'compost', 'Veggie scraps go in compost.'],
+  ['bread', 'Bread crust', 'compost', 'Old bread can be composted.'],
+  ['leaves', 'Dry leaves', 'compost', 'Leaves and yard bits make good compost.'],
+  ['cup', 'Coffee cup', 'trash', 'Most paper cups have a plastic lining, so they go in trash.'],
+  ['pizza', 'Greasy pizza box', 'trash', 'Grease ruins recycling. Clean parts of the box may be recyclable.'],
+  ['takeout', 'Foam takeout box', 'trash', 'Foam is rarely accepted in recycling.'],
+  ['candy', 'Candy wrapper', 'trash', 'Wrappers are usually not recyclable.'],
+  ['battery', 'Battery', 'dropoff', 'Never put batteries in home bins. They can start fires! Take them to a drop-off.'],
+  ['phone', 'Old phone', 'dropoff', 'Electronics go to an e-waste drop-off.'],
+  ['bag', 'Plastic bag', 'dropoff', 'Bags tangle recycling machines. Many stores take them back.'],
+  ['plug', 'Old charger', 'dropoff', 'Cables and chargers go to e-waste drop-off.'],
+  ['mail', 'Junk mail', 'recycle', 'Paper mail and envelopes can be recycled.'],
+  ['cereal', 'Cereal box', 'recycle', 'Take out the plastic bag inside, then flatten the box.'],
+  ['paper', 'Office paper', 'recycle', 'Clean, dry paper goes in recycling.'],
+  ['orange', 'Orange peel', 'compost', 'Fruit peels are perfect compost food.'],
+  ['grounds', 'Coffee grounds', 'compost', 'Used grounds are great for compost.'],
+  ['grass', 'Grass clippings', 'compost', 'Yard trimmings go in compost if your area collects them.'],
+  ['straw', 'Plastic straw', 'trash', 'Straws are too small for recycling machines.'],
+  ['toothbrush', 'Old toothbrush', 'trash', 'Toothbrushes mix plastics, so they go in trash.'],
+  ['chips', 'Chip bag', 'trash', 'Shiny snack bags are not recyclable.'],
+  ['bulb', 'Light bulb', 'dropoff', 'Some bulbs have chemicals inside. Take them to a drop-off.'],
+  ['paint', 'Leftover paint', 'dropoff', 'Paint is hazardous waste. Use a drop-off.'],
+  ['pill', 'Old medicine', 'dropoff', 'Take medicines to a pharmacy take-back or drop-off.']
 ];
-const ITEM_BY_EMOJI = Object.fromEntries(ITEMS.slice(0, 20).map(i => [i[0], i]));
+const ITEM_BY_ICON = Object.fromEntries(ITEMS.slice(0, 20).map(i => [i[0], i]));
 
 /* ================= watercolor island ================= */
 /* A hand-painted forest island in the style of the reference: flat mossy slab, fallen logs, ferns,
@@ -367,14 +474,14 @@ const Island = (() => {
   /* litter, painted, to tidy up */
   const flowers = mk('g', {}, isl), litter = mk('g', {}, isl);
   const PAINT = {
-    '🧴': `<path d="M-5 -26h10v5l4 5v20a3 3 0 0 1-3 3h-12a3 3 0 0 1-3-3v-20l4-5z" fill="#a9cde0" opacity=".85"/><rect x="-4" y="-30" width="8" height="5" rx="1" fill="#4f79a8"/><rect x="-8" y="-12" width="16" height="7" fill="#fff" opacity=".7"/>`,
-    '🥫': `<rect x="-8" y="-20" width="16" height="22" rx="3" fill="#c9cfd2"/><rect x="-8" y="-15" width="16" height="11" fill="#c0604f" opacity=".9"/><ellipse cx="0" cy="-20" rx="8" ry="2.4" fill="#e4e7e8"/>`,
-    '🍌': `<path d="M-14 -4 C-6 4 8 2 14 -10 C10 -2 0 -2 -8 -8 Z" fill="#e9c75a"/><path d="M-8 -8 C-10 -14 -6 -16 -2 -14 C-3 -10 -4 -8 -8 -8Z" fill="#d9b24a"/><path d="M14 -10 l3 -2" stroke="#6b5332" stroke-width="2" stroke-linecap="round"/>`,
-    '🔋': `<rect x="-5" y="-24" width="10" height="24" rx="2" fill="#3d4642"/><rect x="-5" y="-24" width="10" height="7" rx="2" fill="#c79a45"/><rect x="-2" y="-27" width="4" height="3" fill="#a7a9a3"/>`,
-    '🍕': `<path d="M-12 0 L12 0 L0 -22 Z" fill="#d79a52"/><path d="M-9 -3 L9 -3 L0 -19Z" fill="#e8c26b"/><circle cx="-1" cy="-8" r="2.2" fill="#b9523f"/><circle cx="3" cy="-4" r="1.8" fill="#b9523f"/>`
+    bottle: `<path d="M-5 -26h10v5l4 5v20a3 3 0 0 1-3 3h-12a3 3 0 0 1-3-3v-20l4-5z" fill="#a9cde0" opacity=".85"/><rect x="-4" y="-30" width="8" height="5" rx="1" fill="#4f79a8"/><rect x="-8" y="-12" width="16" height="7" fill="#fff" opacity=".7"/>`,
+    can: `<rect x="-8" y="-20" width="16" height="22" rx="3" fill="#c9cfd2"/><rect x="-8" y="-15" width="16" height="11" fill="#c0604f" opacity=".9"/><ellipse cx="0" cy="-20" rx="8" ry="2.4" fill="#e4e7e8"/>`,
+    banana: `<path d="M-14 -4 C-6 4 8 2 14 -10 C10 -2 0 -2 -8 -8 Z" fill="#e9c75a"/><path d="M-8 -8 C-10 -14 -6 -16 -2 -14 C-3 -10 -4 -8 -8 -8Z" fill="#d9b24a"/><path d="M14 -10 l3 -2" stroke="#6b5332" stroke-width="2" stroke-linecap="round"/>`,
+    battery: `<rect x="-5" y="-24" width="10" height="24" rx="2" fill="#3d4642"/><rect x="-5" y="-24" width="10" height="7" rx="2" fill="#c79a45"/><rect x="-2" y="-27" width="4" height="3" fill="#a7a9a3"/>`,
+    pizza: `<path d="M-12 0 L12 0 L0 -22 Z" fill="#d79a52"/><path d="M-9 -3 L9 -3 L0 -19Z" fill="#e8c26b"/><circle cx="-1" cy="-8" r="2.2" fill="#b9523f"/><circle cx="3" cy="-4" r="1.8" fill="#b9523f"/>`
   };
-  [['🍌', 540], ['🥫', 655], ['🔋', 740], ['🧴', 595], ['🍕', 815]].forEach(([e, x], i) => {
-    const y = TOP - 2, t = mk('g', { class: 'litter', role: 'button', tabindex: 0, 'aria-label': 'Pick up ' + ITEM_BY_EMOJI[e][1], style: `animation-delay:${i * .4}s` }, litter);
+  [['banana', 540], ['can', 655], ['battery', 740], ['bottle', 595], ['pizza', 815]].forEach(([e, x], i) => {
+    const y = TOP - 2, t = mk('g', { class: 'litter', role: 'button', tabindex: 0, 'aria-label': 'Pick up ' + ITEM_BY_ICON[e][1], style: `animation-delay:${i * .4}s` }, litter);
     const inner = mk('g', { transform: `translate(${x} ${y})`, filter: 'url(#wcs)' }, t); inner.innerHTML = PAINT[e];
     mk('ellipse', { cx: x, cy: y - 10, rx: 22, ry: 22, fill: 'transparent' }, t); // bigger tap target
     t.addEventListener('click', ev => { ev.stopPropagation(); pick(t, e, x, y); });
@@ -392,7 +499,7 @@ const Island = (() => {
   }
   function pick(t, e, x, y) {
     if (t.classList.contains('gone')) return;
-    const it = ITEM_BY_EMOJI[e]; t.classList.add('gone'); sfx.ok();
+    const it = ITEM_BY_ICON[e]; t.classList.add('gone'); sfx.ok();
     toast(`${it[1]} → ${LBL[it[2]]}. ${it[3]}`, 4200);
     setTimeout(() => flower(x, y + 6, true), 500);
     if (++cleaned === 5) setTimeout(() => { toast('The island is clean. Try Sort Sprint below to grow more trees.', 4500); sfx.win(); confetti(); }, 1200);
@@ -420,7 +527,7 @@ const Island = (() => {
 
   stage.append(sky, mts, isl);
   const tst = document.createElement('div'); tst.className = 'toast'; tst.setAttribute('role', 'status'); stage.append(tst);
-  let tt; function toast(msg, ms = 3000) { tst.textContent = msg; tst.classList.add('on'); clearTimeout(tt); tt = setTimeout(() => tst.classList.remove('on'), ms); }
+  let tt; function toast(msg, ms = 3000) { tst.innerHTML = msg; tst.classList.add('on'); clearTimeout(tt); tt = setTimeout(() => tst.classList.remove('on'), ms); }
 
   /* gentle parallax */
   if (!reduced) {
@@ -438,7 +545,7 @@ const Island = (() => {
 const Game = (() => {
   const box = $('#game'); if (!box) return { open() {} };
   const field = $('.field', box), ov = $('.overlay', box), hud = k => $(`[data-h=${k}]`, box);
-  const BINS = ['recycle', 'compost', 'trash', 'dropoff'], SYM = { recycle: '♻️', compost: '🌱', trash: '🗑️', dropoff: '📍' }, NAME = { recycle: 'Recycle', compost: 'Compost', trash: 'Trash', dropoff: 'Drop-off' };
+  const BINS = ['recycle', 'compost', 'trash', 'dropoff'], SYM = { recycle: 'recycle', compost: 'sprout', trash: 'trash', dropoff: 'pin' }, NAME = { recycle: 'Recycle', compost: 'Compost', trash: 'Trash', dropoff: 'Drop-off' };
   const binsEl = $('.bins', box);
   binsEl.innerHTML = BINS.map((b, i) => `<button class="bin" data-b="${b}" style="--c:var(${COL[b]})" aria-label="${NAME[b]} bin (key ${i + 1})">
    <svg viewBox="0 0 100 100" aria-hidden="true"><g filter="url(#wcbin)">
@@ -447,25 +554,25 @@ const Game = (() => {
     <path d="M30 44 L33 88 M50 44 V88 M70 44 L67 88" stroke="#fff" stroke-opacity=".18" stroke-width="5" stroke-linecap="round"/></g>
     <circle cx="39" cy="57" r="6" fill="#fff"/><circle cx="61" cy="57" r="6" fill="#fff"/><circle cx="40" cy="58" r="3" fill="#1b2421"/><circle cx="62" cy="58" r="3" fill="#1b2421"/>
     <path d="M43 67 Q50 73 57 67" stroke="#1b2421" stroke-width="2.6" fill="none" stroke-linecap="round"/>
-    <text x="50" y="88" font-size="14" text-anchor="middle">${SYM[b]}</text></svg>
+    <circle cx="50" cy="84" r="10.5" fill="#fbf8f0" opacity=".92"/><use href="#wi-${SYM[b]}" x="42" y="76" width="16" height="16"/></svg>
    <span>${NAME[b]}</span><span class="k">key ${i + 1}</span></button>`).join('') +
    `<svg width="0" height="0" style="position:absolute"><filter id="wcbin"><feTurbulence type="fractalNoise" baseFrequency=".06" numOctaves="3" seed="5"/><feDisplacementMap in="SourceGraphic" scale="4" xChannelSelector="R" yChannelSelector="G"/></filter></svg>`;
   const binBtns = $$('.bin', binsEl);
 
   let S = null, raf = 0, cur = null, el = null, y = 0, xPct = 50, drag = null, last = 0, timer = 0, paused = false;
-  const BADGES = [['first', '🌱 First sort'], ['combo5', '🔥 5 in a row'], ['battery', '🔋 Battery hero'], ['compost', '🍎 Compost champ'], ['tree', '🌳 Island gardener'], ['perfect', '⭐ Perfect round']];
+  const BADGES = [['first', ic('sprout') + ' First sort'], ['combo5', ic('flame') + ' 5 in a row'], ['battery', ic('battery') + ' Battery hero'], ['compost', ic('apple') + ' Compost champ'], ['tree', ic('tree') + ' Island gardener'], ['perfect', ic('star') + ' Perfect round']];
   const got = new Set(store.get('reloop-badges', []));
   const award = k => { if (!got.has(k)) { got.add(k); store.set('reloop-badges', [...got]); return true; } return false; };
   const badgeRow = () => `<div class="badges">${BADGES.map(([k, t]) => `<span class="${got.has(k) ? 'got' : ''}">${t}</span>`).join('')}</div>`;
-  $('[data-snd]', box).onclick = e => { soundOn = !soundOn; store.set('reloop-sound', soundOn); e.currentTarget.textContent = soundOn ? '🔊 Sound' : '🔇 Muted'; };
-  $('[data-snd]', box).textContent = soundOn ? '🔊 Sound' : '🔇 Muted';
+  $('[data-snd]', box).onclick = e => { soundOn = !soundOn; store.set('reloop-sound', soundOn); e.currentTarget.innerHTML = soundOn ? ic('sound') + ' Sound' : ic('mute') + ' Muted'; };
+  $('[data-snd]', box).innerHTML = soundOn ? ic('sound') + ' Sound' : ic('mute') + ' Muted';
   $('[data-quit]', box).onclick = () => S && end(true);
 
   function menu() {
     ov.hidden = false;
-    ov.innerHTML = `<div><div style="font-size:3rem">🌍♻️🌱</div><h3>Sort Sprint</h3><p>Catch the falling things and drop them in the right bin. Drag them, tap a bin, or press keys 1–4. Every 5 right answers grows a tree on the island!</p>
-     <div class="modes"><button class="mode" data-m="calm"><span class="em">🐢</span><b>Calm garden</b><span>No timer, no lives. Great for little sorters. 12 items.</span></button>
-     <button class="mode" data-m="sprint"><span class="em">⚡</span><b>Sprint</b><span>60 seconds, 3 hearts, it gets faster. Best: ${store.get('reloop-best-sprint', 0)}</span></button></div>${badgeRow()}</div>`;
+    ov.innerHTML = `<div><div style="font-size:3rem">${ic('globe')}${ic('recycle')}${ic('sprout')}</div><h3>Sort Sprint</h3><p>Catch the falling things and drop them in the right bin. Drag them, tap a bin, or press keys 1–4. Every 5 right answers grows a tree on the island!</p>
+     <div class="modes"><button class="mode" data-m="calm"><span class="em">${ic('turtle')}</span><b>Calm garden</b><span>No timer, no lives. Great for little sorters. 12 items.</span></button>
+     <button class="mode" data-m="sprint"><span class="em">${ic('bolt')}</span><b>Sprint</b><span>60 seconds, 3 hearts, it gets faster. Best: ${store.get('reloop-best-sprint', 0)}</span></button></div>${badgeRow()}</div>`;
     $$('.mode', ov).forEach(b => b.onclick = () => start(b.dataset.m));
   }
   function start(mode) {
@@ -479,14 +586,15 @@ const Game = (() => {
     if (!S) return;
     hud('score').textContent = S.score; hud('combo').textContent = 'x' + (1 + Math.floor(S.streak / 3));
     hud('time').textContent = S.mode === 'sprint' ? S.time + 's' : S.left + ' left';
-    hud('lives').textContent = S.mode === 'sprint' ? '❤️'.repeat(S.lives) + '🤍'.repeat(3 - S.lives) : '🌼🌼🌼';
+    hud('lives').innerHTML = S.mode === 'sprint' ? ic('heart').repeat(S.lives) + ic('heartless').repeat(3 - S.lives) : ic('daisy').repeat(3);
+    hud('lives').setAttribute('aria-label', S.mode === 'sprint' ? S.lives + ' of 3 hearts left' : 'Calm mode, no hearts');
     hud('best').textContent = store.get('reloop-best-' + S.mode, 0);
   }
   function next() {
     if (!S.deck.length) S.deck = ITEMS.map(x => x).sort(() => Math.random() - .5);
     cur = S.deck.pop(); cur.tries = 0;
     el?.remove(); el = document.createElement('div'); el.className = 'faller'; el.tabIndex = -1;
-    el.innerHTML = `<span class="e">${cur[0]}</span><span class="l">${cur[1]}</span>`; field.append(el);
+    el.innerHTML = `<span class="e">${ic(cur[0])}</span><span class="l">${cur[1]}</span>`; field.append(el);
     xPct = 18 + Math.random() * 64; y = -70; el.style.left = xPct + '%'; el.style.top = y + 'px';
     el.addEventListener('pointerdown', down);
   }
@@ -522,41 +630,41 @@ const Game = (() => {
     if (bin === right) {
       const mult = 1 + Math.floor(S.streak / 3), pts = (cur.tries ? 5 : 10) * mult;
       S.score += pts; S.streak++; S.right++; bump('sorted'); S.maxStreak = Math.max(S.maxStreak, S.streak); if (right === 'compost') S.compost++;
-      if (award('first')) S.newBadges.push('🌱 First sort');
-      if (S.streak >= 5 && award('combo5')) S.newBadges.push('🔥 5 in a row');
-      if (cur[0] === '🔋' && award('battery')) S.newBadges.push('🔋 Battery hero');
-      if (S.compost >= 5 && award('compost')) S.newBadges.push('🍎 Compost champ');
+      if (award('first')) S.newBadges.push(ic('sprout') + ' First sort');
+      if (S.streak >= 5 && award('combo5')) S.newBadges.push(ic('flame') + ' 5 in a row');
+      if (cur[0] === 'battery' && award('battery')) S.newBadges.push(ic('battery') + ' Battery hero');
+      if (S.compost >= 5 && award('compost')) S.newBadges.push(ic('apple') + ' Compost champ');
       el.style.left = (br.left - fr.left + br.width / 2) + 'px'; el.style.top = (br.top - fr.top - 40) + 'px'; el.style.transition = 'left .2s,top .2s';
       el.classList.add('ok'); b.classList.remove('yum'); void b.offsetWidth; b.classList.add('yum'); sfx.ok(); floatText('+' + pts, b);
-      if (S.right % 5 === 0) bubble(`🌳 A new tree will grow on your island!`, '--compost');
+      if (S.right % 5 === 0) bubble(`${ic('tree')} A new tree will grow on your island!`, '--compost');
       if (S.mode === 'calm') S.left--;
       draw(); setTimeout(() => { if (!S) return; if (S.mode === 'calm' && S.left <= 0) return end(); next(); }, 420);
     } else {
       S.streak = 0; S.wrong++; cur.tries++; b.classList.remove('no'); void b.offsetWidth; b.classList.add('no'); el.classList.remove('bad'); void el.offsetWidth; el.classList.add('bad'); sfx.bad();
-      bubble(`Oops! ${cur[0]} <b>${cur[1]}</b> goes in <b>${KID[right]}</b>. ${cur[3]}`, COL[right]);
+      bubble(`Oops! ${ic(cur[0])} <b>${cur[1]}</b> goes in <b>${KID[right]}</b>. ${cur[3]}`, COL[right]);
       const good = binBtns.find(x => x.dataset.b === right); good.classList.add('hot'); setTimeout(() => good.classList.remove('hot'), 1600);
       if (S.mode === 'sprint') { S.lives--; draw(); if (S.lives <= 0) return setTimeout(() => end(), 600); setTimeout(() => S && next(), 900); }
       else draw();
     }
   }
-  function miss() { S.lives--; S.streak = 0; sfx.bad(); bubble(`${cur[0]} <b>${cur[1]}</b> belongs in <b>${KID[cur[2]]}</b>. ${cur[3]}`, COL[cur[2]]); draw();
+  function miss() { S.lives--; S.streak = 0; sfx.bad(); bubble(`${ic(cur[0])} <b>${cur[1]}</b> belongs in <b>${KID[cur[2]]}</b>. ${cur[3]}`, COL[cur[2]]); draw();
     if (S.lives <= 0) return setTimeout(() => end(), 600); setTimeout(() => S && next(), 900); }
   function end(quit) {
     clearInterval(timer); cancelAnimationFrame(raf); el?.remove(); el = null;
     const s = S; S = null; if (!s) return; if (quit && !s.right) return menu();
     const bestK = 'reloop-best-' + s.mode, best = store.get(bestK, 0), isBest = s.score > best; if (isBest) store.set(bestK, s.score);
     const stars = s.mode === 'calm' ? (s.wrong <= 1 ? 3 : s.wrong <= 4 ? 2 : 1) : (s.score >= 220 ? 3 : s.score >= 110 ? 2 : s.score >= 30 ? 1 : 0);
-    if (s.mode === 'calm' && s.wrong === 0 && award('perfect')) s.newBadges.push('⭐ Perfect round');
+    if (s.mode === 'calm' && s.wrong === 0 && award('perfect')) s.newBadges.push(ic('star') + ' Perfect round');
     const newTrees = Math.floor(s.right / 5), before = store.get('reloop-trees', 0), total = Math.min(12, before + newTrees);
+    if (newTrees) { store.set('reloop-trees', total); Island.addTrees(total, true); if (award('tree')) s.newBadges.push(ic('tree') + ' Island gardener'); }
     document.dispatchEvent(new Event('reloop:update'));
-    if (newTrees) { store.set('reloop-trees', total); Island.addTrees(total, true); if (award('tree')) s.newBadges.push('🌳 Island gardener'); }
     ov.hidden = false;
     ov.innerHTML = `<div><h3>${stars >= 3 ? 'Superstar sorter!' : stars === 2 ? 'Great sorting!' : stars === 1 ? 'Nice start!' : 'Keep practicing!'}</h3>
-     <div class="stars3">${[1, 2, 3].map(i => `<i class="${i <= stars ? 'on' : ''}">⭐</i>`).join('')}</div>
+     <div class="stars3">${[1, 2, 3].map(i => `<i class="${i <= stars ? 'on' : ''}">${ic('star')}</i>`).join('')}</div>
      <p><b>${s.score}</b> points · ${s.right} sorted right · best streak ${s.maxStreak}${isBest ? ' · <b>new best!</b>' : ''}<br>
-     ${newTrees ? `🌳 ${total - before > 0 ? `+${total - before} tree${total - before > 1 ? 's' : ''} grew` : 'Your island is full of trees'} on the island.` : 'Sort 5 right to grow a tree on the island.'}</p>
+     ${newTrees ? `${ic('tree')} ${total - before > 0 ? `+${total - before} tree${total - before > 1 ? 's' : ''} grew` : 'Your island is full of trees'} on the island.` : 'Sort 5 right to grow a tree on the island.'}</p>
      ${s.newBadges.length ? `<p>New badge${s.newBadges.length > 1 ? 's' : ''}: ${s.newBadges.join(', ')}</p>` : ''}${badgeRow()}
-     <div class="modes"><button class="go" data-again>Play again</button><button class="ghost" data-menu>Change mode</button>${newTrees ? '<a class="ghost" href="#top" style="text-decoration:none">See your island 🌳</a>' : ''}</div></div>`;
+     <div class="modes"><button class="go" data-again>Play again</button><button class="ghost" data-menu>Change mode</button>${newTrees ? '<a class="ghost" href="#top" style="text-decoration:none">See your island ' + ic('tree') + '</a>' : ''}</div></div>`;
     $('[data-again]', ov).onclick = () => start(s.mode); $('[data-menu]', ov).onclick = menu;
     if (stars >= 2) { sfx.win(); confetti(); }
   }
@@ -580,7 +688,7 @@ const today = (d = new Date()) => d.toLocaleDateString('en-CA');
 })();
 
 /* ================= seasons ================= */
-const SEASONS = { spring: ['Spring', '🌸'], summer: ['Summer', '☀️'], autumn: ['Autumn', '🍂'], winter: ['Winter', '❄️'] };
+const SEASONS = { spring: ['Spring', 'blossom'], summer: ['Summer', 'sun'], autumn: ['Autumn', 'leaves'], winter: ['Winter', 'snow'] };
 const realSeason = () => ['winter', 'winter', 'spring', 'spring', 'spring', 'summer', 'summer', 'summer', 'autumn', 'autumn', 'autumn', 'winter'][new Date().getMonth()];
 function setSeason(s) { root.dataset.season = s; store.set('reloop-season', s); $$('.seasons button').forEach(b => b.setAttribute('aria-pressed', b.dataset.s === s)); Particles.reset(); Ambient.refresh(); }
 root.dataset.season = store.get('reloop-season', null) || realSeason();
@@ -641,7 +749,7 @@ const Ambient = (() => {
   }
   function schedule() { clearTimeout(timer); if (!on) return; chirp(); timer = setTimeout(schedule, (root.dataset.theme === 'night' ? 700 : 2200) + Math.random() * 3500); }
   function stop() { clearTimeout(timer); if (!ctx || !master) return; const m = master, wv = wind; m.gain.linearRampToValueAtTime(0, ctx.currentTime + .6); setTimeout(() => { try { wv.stop(); m.disconnect(); } catch {} }, 700); }
-  function toggle(force) { on = force ?? !on; on ? start() : stop(); $$('[data-amb]').forEach(b => { b.setAttribute('aria-pressed', on); b.textContent = on ? '🔊 Nature sounds' : '🔈 Nature sounds'; }); return on; }
+  function toggle(force) { on = force ?? !on; on ? start() : stop(); $$('[data-amb]').forEach(b => { b.setAttribute('aria-pressed', on); b.innerHTML = on ? ic('sound') + ' Nature sounds' : ic('soundlow') + ' Nature sounds'; }); return on; }
   return { toggle, refresh() { if (on) schedule(); }, get on() { return on; } };
 })();
 
@@ -649,10 +757,10 @@ const Ambient = (() => {
 (() => {
   const stage = $('#stage'); if (!stage) return;
   const ctl = document.createElement('div'); ctl.className = 'stagectl';
-  ctl.innerHTML = `<div class="seasons" role="group" aria-label="Season">${Object.entries(SEASONS).map(([k, [n, e]]) => `<button type="button" data-s="${k}" aria-pressed="${root.dataset.season === k}" title="${n}"><span aria-hidden="true">${e}</span><span class="sn">${n}</span></button>`).join('')}</div>
-    <button type="button" class="amb" data-amb aria-pressed="false">🔈 Nature sounds</button>`;
+  ctl.innerHTML = `<div class="seasons" role="group" aria-label="Season">${Object.entries(SEASONS).map(([k, [n, e]]) => `<button type="button" data-s="${k}" aria-pressed="${root.dataset.season === k}" title="${n}"><span aria-hidden="true">${ic(e)}</span><span class="sn">${n}</span></button>`).join('')}</div>
+    <button type="button" class="amb" data-amb aria-pressed="false">${ic('soundlow')} Nature sounds</button>`;
   stage.append(ctl);
-  $$('.seasons button', ctl).forEach(b => b.onclick = () => { setSeason(b.dataset.s); Island.toast(`${SEASONS[b.dataset.s][1]} ${SEASONS[b.dataset.s][0]} on the island`, 1800); });
+  $$('.seasons button', ctl).forEach(b => b.onclick = () => { setSeason(b.dataset.s); Island.toast(`${ic(SEASONS[b.dataset.s][1])} ${SEASONS[b.dataset.s][0]} on the island`, 1800); });
   $('[data-amb]', ctl).onclick = () => Ambient.toggle();
 })();
 
@@ -666,7 +774,7 @@ const Ambient = (() => {
   const grid = $('.cards', box);
   function render() {
     const list = ITEMS.filter(i => (filt === 'all' || i[2] === filt) && (!q || i[1].toLowerCase().includes(q))).sort((a, b) => a[1].localeCompare(b[1]));
-    grid.innerHTML = list.map(i => `<article class="icard" style="--c:var(${COL[i[2]]})"><div class="ie" aria-hidden="true">${i[0]}</div><div><h4>${i[1]}</h4><span class="tag">${LBL[i[2]]}</span><p>${i[3]}</p>
+    grid.innerHTML = list.map(i => `<article class="icard" style="--c:var(${COL[i[2]]})"><div class="ie" aria-hidden="true">${ic(i[0])}</div><div><h4>${i[1]}</h4><span class="tag">${LBL[i[2]]}</span><p>${i[3]}</p>
       <button class="link" data-ask="${i[1]}">Check my city →</button></div></article>`).join('') || '<p class="stat">Nothing here yet. Try the Sort tool for anything else.</p>';
     $$('[data-ask]', grid).forEach(b => b.onclick = () => window.Loopy?.ask(b.dataset.ask));
   }
@@ -685,12 +793,12 @@ const Daily = (() => {
   function week() { const h = st().hist; return `<div class="week">${Array.from({ length: 7 }, (_, k) => { const dt = new Date(); dt.setDate(dt.getDate() - 6 + k); const key = today(dt), v = h[key];
     return `<span class="${v === undefined ? '' : v === 3 ? 'full' : 'part'}" title="${key}"><b>${'SMTWTFS'[dt.getDay()]}</b></span>`; }).join('')}</div>`; }
   function done() {
-    const s = st(); box.innerHTML = `<div class="dhead"><span class="hand">Today's three</span>${week()}</div><div class="ddone"><div class="big">${s.hist[d]}/3</div><p>${s.hist[d] === 3 ? 'Perfect! ' : ''}Streak: <b>${s.streak} day${s.streak === 1 ? '' : 's'}</b> 🔥<br>New items tomorrow. Keep your streak going!</p></div>`;
+    const s = st(); box.innerHTML = `<div class="dhead"><span class="hand">Today's three</span>${week()}</div><div class="ddone"><div class="big">${s.hist[d]}/3</div><p>${s.hist[d] === 3 ? 'Perfect! ' : ''}Streak: <b>${s.streak} day${s.streak === 1 ? '' : 's'}</b> ${ic('flame')}<br>New items tomorrow. Keep your streak going!</p></div>`;
   }
   function ask() {
     const it = picks[i];
     box.innerHTML = `<div class="dhead"><span class="hand">Today's three</span><span class="dots">${picks.map((_, k) => `<i class="${k < i ? 'y' : k === i ? 'c' : ''}"></i>`).join('')}</span>${week()}</div>
-     <div class="dq"><div class="ie" aria-hidden="true">${it[0]}</div><p>Where should the <b>${it[1].toLowerCase()}</b> go?</p>
+     <div class="dq"><div class="ie" aria-hidden="true">${ic(it[0])}</div><p>Where should the <b>${it[1].toLowerCase()}</b> go?</p>
      <div class="dbins">${Object.keys(COL).map(k => `<button class="dbin" data-k="${k}" style="--c:var(${COL[k]})">${LBL[k]}</button>`).join('')}</div><div class="dfb" aria-live="polite"></div></div>`;
     $$('.dbin', box).forEach(b => b.onclick = () => {
       const ok = b.dataset.k === it[2]; if (ok) { score++; sfx.ok(); } else sfx.bad();
@@ -709,8 +817,8 @@ const Daily = (() => {
 })();
 
 /* ================= your garden: impact stats + Loopy wardrobe ================= */
-const OUTFITS = [['none', 'Just me', '🌱', null, 'Always available'], ['crown', 'Flower crown', '🌼', 'tree', 'Grow a tree in Sort Sprint'], ['scarf', 'Cozy scarf', '🧣', 'compost', 'Earn Compost champ'],
-  ['shades', 'Cool shades', '🕶️', 'combo5', 'Get 5 in a row'], ['bow', 'Pink bow', '🎀', 'battery', 'Earn Battery hero'], ['party', 'Party hat', '🥳', 'perfect', 'Play a perfect Calm round']];
+const OUTFITS = [['none', 'Just me', 'sprout', null, 'Always available'], ['crown', 'Flower crown', 'daisy', 'tree', 'Grow a tree in Sort Sprint'], ['scarf', 'Cozy scarf', 'scarf', 'compost', 'Earn Compost champ'],
+  ['shades', 'Cool shades', 'shades', 'combo5', 'Get 5 in a row'], ['bow', 'Pink bow', 'bow', 'battery', 'Earn Battery hero'], ['party', 'Party hat', 'party', 'perfect', 'Play a perfect Calm round']];
 root.dataset.outfit = store.get('reloop-outfit', 'none');
 (() => {
   const box = $('#garden-ui'); if (!box) return;
@@ -722,10 +830,10 @@ root.dataset.outfit = store.get('reloop-outfit', 'none');
     box.innerHTML = `<div class="gwrap"><div class="gring"><svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="50" fill="none" stroke="var(--line)" stroke-width="10"/>
       <circle cx="60" cy="60" r="50" fill="none" stroke="var(--compost)" stroke-width="10" stroke-linecap="round" stroke-dasharray="${f2(pct * 314)} 314" transform="rotate(-90 60 60)"/></svg>
       <div><b>${trees}<small>/12</small></b><span>trees grown</span></div><p class="hand">${trees >= 12 ? 'Your island is a full forest!' : `${toNext} more right sort${toNext === 1 ? '' : 's'} to the next tree`}</p></div>
-     <div class="gstats">${stat(s.sorted || 0, 'items sorted in games')}${stat(s.checks || 0, 'questions answered')}${stat(daily.streak || 0, 'day streak', daily.last === today() ? 'done today ✓' : 'play today’s three')}
+     <div class="gstats">${stat(s.sorted || 0, 'items sorted in games')}${stat(s.checks || 0, 'questions answered')}${stat(daily.streak || 0, 'day streak', daily.last === today() ? 'done today ' + ic('check') : 'play today’s three')}
       ${stat(s.flowers || 0, 'flowers planted')}${stat(badges.length + '/6', 'badges earned')}${stat(food + ' lb', 'food rescued', 'sample data')}</div></div>
      <h3 class="wh">Dress up Loopy</h3><div class="wardrobe">${OUTFITS.map(([k, n, e, need, how]) => { const open = !need || badges.includes(need);
-      return `<button class="outfit${cur === k ? ' on' : ''}" data-o="${k}" ${open ? '' : 'disabled'} aria-pressed="${cur === k}"><span class="oe">${open ? e : '🔒'}</span><b>${n}</b><small>${open ? (cur === k ? 'Wearing' : 'Tap to wear') : how}</small></button>`; }).join('')}</div>
+      return `<button class="outfit${cur === k ? ' on' : ''}" data-o="${k}" ${open ? '' : 'disabled'} aria-pressed="${cur === k}"><span class="oe">${ic(open ? e : 'lock')}</span><b>${n}</b><small>${open ? (cur === k ? 'Wearing' : 'Tap to wear') : how}</small></button>`; }).join('')}</div>
      <div class="row"><button class="ghost sm" data-reset>Reset my garden</button></div>`;
     $$('.outfit', box).forEach(b => b.onclick = () => { root.dataset.outfit = b.dataset.o; store.set('reloop-outfit', b.dataset.o); sfx.pop(); render(); });
     $('[data-reset]', box).onclick = () => { if (!confirmReset()) return; ['reloop-stats', 'reloop-trees', 'reloop-badges', 'reloop-daily', 'reloop-best-calm', 'reloop-best-sprint', 'reloop-outfit'].forEach(k => localStorage.removeItem(k)); location.reload(); };
@@ -762,11 +870,11 @@ const loopySVG = (id = '') => `<svg viewBox="0 -6 100 116" aria-hidden="true"><d
 
 (() => {
   const btn = document.createElement('button'); btn.className = 'loopy-btn'; btn.setAttribute('aria-label', 'Chat with Loopy, the sorting helper'); btn.setAttribute('aria-expanded', 'false');
-  btn.innerHTML = loopySVG('a') + '<span class="say">Hi! Ask me where things go 👋</span>';
+  btn.innerHTML = loopySVG('a') + '<span class="say">Hi! Ask me where things go ' + ic('wave') + '</span>';
   const chat = document.createElement('section'); chat.className = 'chat'; chat.hidden = true; chat.setAttribute('aria-label', 'Loopy chat');
-  chat.innerHTML = `<header>${loopySVG('b')}<div><b>Loopy</b><small>Your sorting buddy · answers from Reloop's rules</small></div><button class="iconbtn x" aria-label="Close chat">✕</button></header>
+  chat.innerHTML = `<header>${loopySVG('b')}<div><b>Loopy</b><small>Your sorting buddy · answers from Reloop's rules</small></div><button class="iconbtn x" aria-label="Close chat">${ic('close')}</button></header>
    <div class="msgs" aria-live="polite"></div><div class="chips"></div>
-   <form>${P.photo ? '<label class="attach" title="Send a photo">📷<input type="file" accept="image/*" class="sr"></label>' : ''}<input type="text" placeholder="Ask: where does a battery go?" aria-label="Message Loopy" autocomplete="off"><button class="go">Send</button></form>`;
+   <form>${P.photo ? '<label class="attach" title="Send a photo">' + ic('camera') + '<input type="file" accept="image/*" class="sr"></label>' : ''}<input type="text" placeholder="Ask: where does a battery go?" aria-label="Message Loopy" autocomplete="off"><button class="go">Send</button></form>`;
   document.body.append(chat, btn);
   const msgs = $('.msgs', chat), chips = $('.chips', chat), form = $('form', chat), inp = $('input[type=text]', chat);
   let opened = false;
@@ -774,20 +882,20 @@ const loopySVG = (id = '') => `<svg viewBox="0 -6 100 116" aria-hidden="true"><d
 
   function add(html, who = 'bot', plain) {
     const d = document.createElement('div'); d.className = 'm ' + who;
-    if (who === 'me') d.textContent = html; else { d.innerHTML = html; if ('speechSynthesis' in window) { const s = document.createElement('button'); s.className = 'spk'; s.textContent = '🔊'; s.setAttribute('aria-label', 'Read aloud'); s.onclick = () => speak(plain || d.textContent); d.append(' ', s); } }
+    if (who === 'me') d.textContent = html; else { d.innerHTML = html; if ('speechSynthesis' in window) { const s = document.createElement('button'); s.className = 'spk'; s.innerHTML = ic('sound'); s.setAttribute('aria-label', 'Read aloud'); s.onclick = () => speak(plain || d.textContent); d.append(' ', s); } }
     msgs.append(d); msgs.scrollTop = msgs.scrollHeight; return d;
   }
   function typing() { const d = add('<span class="typing"><span></span><span></span><span></span></span>'); d.querySelector('.spk')?.remove(); return d; }
   function setChips(list) { chips.innerHTML = list.map(c => `<button class="chip">${c}</button>`).join(''); $$('.chip', chips).forEach(c => c.onclick = () => handle(c.textContent)); }
-  const chipsDefault = () => ['🍕 Pizza box?', '🔋 Batteries?', '🗓️ Daily challenge', '🎮 Play a game', root.dataset.theme === 'night' ? '☀️ Day mode' : '🌙 Night mode', '❄️ Make it winter', '✨ Fun fact'];
-  const FACTS = ['Aluminum cans can be recycled over and over without wearing out. ♻️', 'One greasy pizza box can make the clean paper around it harder to recycle. That is why I ask if it is greasy! 🍕',
-    'Food scraps in compost turn into rich soil that helps new plants grow. 🌱', 'Batteries in a garbage truck can spark fires. Always take them to a drop-off. 🔋',
-    'Plastic bags can wrap around the spinning machines at recycling centers and jam them. 🛍️', 'Glass can be melted down and made into new jars and bottles. 🫙'];
+  const chipsDefault = () => [ic('pizza') + ' Pizza box?', ic('battery') + ' Batteries?', ic('calendar') + ' Daily challenge', ic('gamepad') + ' Play a game', root.dataset.theme === 'night' ? ic('sun') + ' Day mode' : ic('moon') + ' Night mode', ic('snow') + ' Make it winter', ic('sparkle') + ' Fun fact'];
+  const FACTS = ['Aluminum cans can be recycled over and over without wearing out. ' + ic('recycle'), 'One greasy pizza box can make the clean paper around it harder to recycle. That is why I ask if it is greasy! ' + ic('pizza'),
+    'Food scraps in compost turn into rich soil that helps new plants grow. ' + ic('sprout'), 'Batteries in a garbage truck can spark fires. Always take them to a drop-off. ' + ic('battery'),
+    'Plastic bags can wrap around the spinning machines at recycling centers and jam them. ' + ic('bag'), 'Glass can be melted down and made into new jars and bottles. ' + ic('jar')];
 
   function open() {
     opened = true; chat.hidden = false; btn.setAttribute('aria-expanded', 'true'); say.classList.remove('on');
     if (!msgs.childElementCount) {
-      const hour = new Date().getHours(), hi = root.dataset.theme === 'night' ? "Yawn… oh hi! I'm Loopy, wearing my night cap. 🌙" : hour < 12 ? "Good morning! I'm Loopy. 🌱" : "Hi there! I'm Loopy. 🌱";
+      const hour = new Date().getHours(), hi = root.dataset.theme === 'night' ? "Yawn… oh hi! I'm Loopy, wearing my night cap. " + ic('moon') : hour < 12 ? "Good morning! I'm Loopy. " + ic('sprout') : "Hi there! I'm Loopy. " + ic('sprout');
       add(`${hi} Tell me something you want to throw away, and I'll tell you which bin it goes in.${place() ? ` I'm using rules for <b>${place().replace(/[<>&"']/g, '')}</b>.` : ' Tell me your city for local rules, like "I live in Seattle".'}`, 'bot');
       setChips(chipsDefault());
     }
@@ -806,15 +914,15 @@ const loopySVG = (id = '') => `<svg viewBox="0 -6 100 116" aria-hidden="true"><d
   }, { passive: true });
 
   const answerHTML = d => {
-    const emoji = { recycle: '♻️', compost: '🌱', trash: '🗑️', dropoff: '📍' }[d.action];
-    if (d.scope === 'default') return [`Hmm, I'm not sure about that one. 🤔 When in doubt, keep it <b>out</b> of recycling and check with your local authority.<br><span class="bintag" style="--c:var(--trash)">🗑️ Safe choice: Trash</span>`, "I'm not sure about that one. When in doubt, keep it out of recycling."];
-    return [`${d.item} goes in <b>${KID[d.action]}</b>! ${d.tip}<br><span class="bintag" style="--c:var(${COL[d.action]})">${emoji} ${LBL[d.action]}</span><br><small style="opacity:.75">${scopeNote(d)}</small>`, `${d.item} goes in ${KID[d.action]}. ${d.tip}`];
+    const icon = ic({ recycle: 'recycle', compost: 'sprout', trash: 'trash', dropoff: 'pin' }[d.action]);
+    if (d.scope === 'default') return [`Hmm, I'm not sure about that one. ${ic('think')} When in doubt, keep it <b>out</b> of recycling and check with your local authority.<br><span class="bintag" style="--c:var(--trash)">${ic('trash')} Safe choice: Trash</span>`, "I'm not sure about that one. When in doubt, keep it out of recycling."];
+    return [`${d.item} goes in <b>${KID[d.action]}</b>! ${d.tip}<br><span class="bintag" style="--c:var(${COL[d.action]})">${icon} ${LBL[d.action]}</span><br><small style="opacity:.75">${scopeNote(d)}</small>`, `${d.item} goes in ${KID[d.action]}. ${d.tip}`];
   };
   function answer(d) {
     const [h, p] = answerHTML(d); add(h, 'bot', p);
-    if (d.ask) { add(d.ask.q + ' 🧐', 'bot'); chips.innerHTML = '<button class="chip">Yes</button><button class="chip">No</button>';
+    if (d.ask) { add(d.ask.q + ' ' + ic('inspect'), 'bot'); chips.innerHTML = '<button class="chip">Yes</button><button class="chip">No</button>';
       const [y, n] = $$('.chip', chips); y.onclick = () => { add('Yes', 'me'); answer({ ...d, ask: null }); }; n.onclick = () => { add('No', 'me'); answer({ ...d, action: d.ask.no[0], tip: d.ask.no[1], ask: null }); }; }
-    else setChips(['🎮 Play a game', '✨ Fun fact', '🥫 Cans?', '🍌 Banana peel?']);
+    else setChips([ic('gamepad') + ' Play a game', ic('sparkle') + ' Fun fact', ic('can') + ' Cans?', ic('banana') + ' Banana peel?']);
   }
 
   async function handle(raw) {
@@ -822,25 +930,25 @@ const loopySVG = (id = '') => `<svg viewBox="0 -6 100 116" aria-hidden="true"><d
     const q = t.toLowerCase(), w = typing(), wait = ms => new Promise(r => setTimeout(r, ms)); await wait(450);
     const reply = (h, ch) => { w.remove(); add(h); if (ch) setChips(ch); };
     let m;
-    if (/^(hi|hello|hey|yo|hiya)\b/.test(q)) return reply("Hello! 👋 What are you holding? Tell me and I'll find its bin.", chipsDefault());
-    if (/\b(night|dark)( mode)?\b|lights off|bed ?time/.test(q) && q.split(' ').length < 6) { setTheme('night', btn); return reply('Goodnight mode on! 🌙 Look at the stars and fireflies over the island.', ['☀️ Day mode', '🎮 Play a game']); }
-    if (/\b(day|light)( mode)?\b|lights on|wake up|sunrise|^sun$/.test(q) && q.split(' ').length < 6) { setTheme('day', btn); return reply('Good morning, sunshine! ☀️', ['🌙 Night mode', '🎮 Play a game']); }
-    if (/\b(game|play|sprint)\b/.test(q)) { reply("Let's play Sort Sprint! 🎮 Pick <b>Calm garden</b> if you're just starting, or <b>Sprint</b> for a challenge. Every 5 right answers grows a tree on the island!"); Game.open(); return; }
+    if (/^(hi|hello|hey|yo|hiya)\b/.test(q)) return reply("Hello! " + ic('wave') + " What are you holding? Tell me and I'll find its bin.", chipsDefault());
+    if (/\b(night|dark)( mode)?\b|lights off|bed ?time/.test(q) && q.split(' ').length < 6) { setTheme('night', btn); return reply('Goodnight mode on! ' + ic('moon') + ' Look at the stars and fireflies over the island.', [ic('sun') + ' Day mode', ic('gamepad') + ' Play a game']); }
+    if (/\b(day|light)( mode)?\b|lights on|wake up|sunrise|^sun$/.test(q) && q.split(' ').length < 6) { setTheme('day', btn); return reply('Good morning, sunshine! ' + ic('sun'), [ic('moon') + ' Night mode', ic('gamepad') + ' Play a game']); }
+    if (/\b(game|play|sprint)\b/.test(q)) { reply("Let's play Sort Sprint! " + ic('gamepad') + " Pick <b>Calm garden</b> if you're just starting, or <b>Sprint</b> for a challenge. Every 5 right answers grows a tree on the island!"); Game.open(); return; }
     if ((m = q.match(/\b(spring|summer|autumn|fall|winter|snow)\b/)) && q.split(' ').length < 7) { const k = { fall: 'autumn', snow: 'winter' }[m[1]] || m[1]; setSeason(k); $('#top').scrollIntoView({ behavior: 'smooth' });
-      return reply(`${SEASONS[k][1]} It's ${SEASONS[k][0].toLowerCase()} on the island now. Look at the trees!`, ['🌸 Spring', '🍂 Autumn', '❄️ Winter']); }
-    if (/daily|challenge|quiz|today'?s three/.test(q)) { Daily.focus?.(); return reply("Today's three is waiting for you! 🗓️ Answer three quick questions to keep your streak going."); }
-    if (/garden|my stats|impact|score|dress|outfit|wear|clothes|hat/.test(q)) { $('#garden')?.scrollIntoView({ behavior: 'smooth' }); return reply('Here is your garden! 🌳 You can see your stats and dress me up with outfits you unlock from badges. 👒'); }
-    if (/\b(sound|sounds|music|birds|nature)\b/.test(q)) { const o = Ambient.toggle(); return reply(o ? 'Shhh… listen to the island. 🐦 (Tap again to turn it off.)' : 'Nature sounds off. 🔈'); }
-    if (/guide|list|a-z|everything/.test(q)) { $('#guide')?.scrollIntoView({ behavior: 'smooth' }); return reply('Here is the A–Z guide with lots of everyday things. 📖'); }
-    if (/fact|did you know|fun|teach me/.test(q)) return reply('✨ ' + FACTS[Math.random() * FACTS.length | 0], ['✨ Another fact', '🎮 Play a game']);
-    if (/who are you|what are you|your name/.test(q)) return reply("I'm Loopy, a watercolor raindrop with a leaf on my head. 💧🌱 I look things up in Reloop's recycling rules. I'm not perfect, so when I'm unsure I'll say so.");
-    if (/what can you do|^help/.test(q)) return reply('I can tell you which bin something goes in, check a photo' + (P.photo ? ' (tap 📷)' : '') + ', start the game or today\'s challenge, change the season or day and night, play nature sounds, show your garden, or share a fun fact. 😊', chipsDefault());
+      return reply(`${ic(SEASONS[k][1])} It's ${SEASONS[k][0].toLowerCase()} on the island now. Look at the trees!`, [ic('blossom') + ' Spring', ic('leaves') + ' Autumn', ic('snow') + ' Winter']); }
+    if (/daily|challenge|quiz|today'?s three/.test(q)) { Daily.focus?.(); return reply("Today's three is waiting for you! " + ic('calendar') + " Answer three quick questions to keep your streak going."); }
+    if (/garden|my stats|impact|score|dress|outfit|wear|clothes|hat/.test(q)) { $('#garden')?.scrollIntoView({ behavior: 'smooth' }); return reply('Here is your garden! ' + ic('tree') + ' You can see your stats and dress me up with outfits you unlock from badges. ' + ic('hat')); }
+    if (/\b(sound|sounds|music|birds|nature)\b/.test(q)) { const o = Ambient.toggle(); return reply(o ? 'Shhh… listen to the island. ' + ic('bird') + ' (Tap again to turn it off.)' : 'Nature sounds off. ' + ic('soundlow')); }
+    if (/guide|list|a-z|everything/.test(q)) { $('#guide')?.scrollIntoView({ behavior: 'smooth' }); return reply('Here is the A–Z guide with lots of everyday things. ' + ic('book')); }
+    if (/fact|did you know|fun|teach me/.test(q)) return reply(ic('sparkle') + ' ' + FACTS[Math.random() * FACTS.length | 0], [ic('sparkle') + ' Another fact', ic('gamepad') + ' Play a game']);
+    if (/who are you|what are you|your name/.test(q)) return reply("I'm Loopy, a watercolor raindrop with a leaf on my head. " + ic('drop') + ic('sprout') + " I look things up in Reloop's recycling rules. I'm not perfect, so when I'm unsure I'll say so.");
+    if (/what can you do|^help/.test(q)) return reply('I can tell you which bin something goes in, check a photo' + (P.photo ? ' (tap ' + ic('camera') + ')' : '') + ', start the game or today\'s challenge, change the season or day and night, play nature sounds, show your garden, or share a fun fact. ' + ic('smile'), chipsDefault());
     if ((m = q.match(/(?:i live in|i'm in|i am in|my city is|set (?:my )?city to)\s+(.{2,60})/))) {
-      const c = t.slice(t.length - m[1].length).replace(/[.!?]+$/, ''); syncCity(c); return reply(`Got it! I'll use rules for <b>${c.replace(/[<>&"']/g, '')}</b> when I have them, and general guidance otherwise. 📍`, ['🍕 Pizza box?', '🛍️ Plastic bag?']); }
+      const c = t.slice(t.length - m[1].length).replace(/[.!?]+$/, ''); syncCity(c); return reply(`Got it! I'll use rules for <b>${c.replace(/[<>&"']/g, '')}</b> when I have them, and general guidance otherwise. ${ic('pin')}`, [ic('pizza') + ' Pizza box?', ic('bag') + ' Plastic bag?']); }
     if (/contamina|audit/.test(q) && !/\b(bottle|can|box|bag)\b/.test(q)) { openTab('audit'); $('#tools')?.scrollIntoView({ behavior: 'smooth' });
-      return reply('Contamination means things in the recycling bin that don\'t belong there, like greasy food or plastic bags. They can spoil a whole load! I opened the <b>Audit a bin</b> tool for you. 🔍'); }
+      return reply('Contamination means things in the recycling bin that don\'t belong there, like greasy food or plastic bags. They can spoil a whole load! I opened the <b>Audit a bin</b> tool for you. ' + ic('search')); }
     if (/food bank|pantry|surplus|leftover food|donate/.test(q)) { openTab('food'); $('#tools')?.scrollIntoView({ behavior: 'smooth' });
-      return reply('Good food should feed people, not bins! 🥖 I opened <b>Route surplus food</b> so you can find a food bank (sample data for now).'); }
+      return reply('Good food should feed people, not bins! ' + ic('baguette') + ' I opened <b>Route surplus food</b> so you can find a food bank (sample data for now).'); }
     // otherwise treat it as an item question
     const item = q.replace(/\b(where|what|which|how|do|does|did|should|i|you|we|put|throw|throwing|toss|tossing|away|out|recycle|recycled|dispose|of|go|goes|in|into|the|a|an|my|bin|this|it|is|about|with|please)\b/g, ' ').replace(/[?!.]/g, ' ').replace(/\s+/g, ' ').trim() || q;
     let d; try { d = await classify(item); } catch { d = { item, action: 'trash', tip: '', scope: 'default' }; }
@@ -851,7 +959,7 @@ const loopySVG = (id = '') => `<svg viewBox="0 -6 100 116" aria-hidden="true"><d
   if (fileIn) fileIn.onchange = async () => {
     const f = fileIn.files[0]; if (!f) return; const me = add('', 'me'); const im = document.createElement('img'); im.alt = 'Your photo'; im.src = URL.createObjectURL(f); me.append(im);
     const w = typing(); const d = await classify('', f, s => { w.innerHTML = `<small>${s}</small>`; }); w.remove(); fileIn.value = '';
-    if (d.scope === 'default') { add("I couldn't tell what that is from the photo. 🤔 Can you type its name? When in doubt, keep it out of recycling."); setChips(['🍕 Pizza box?', '🧴 Plastic bottle?']); }
+    if (d.scope === 'default') { add("I couldn't tell what that is from the photo. " + ic('think') + " Can you type its name? When in doubt, keep it out of recycling."); setChips([ic('pizza') + ' Pizza box?', ic('bottle') + ' Plastic bottle?']); }
     else answer(d);
   };
   window.Loopy = { open, ask: t => { open(); handle(t); } };
